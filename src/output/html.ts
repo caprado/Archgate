@@ -286,13 +286,17 @@ export function generateHtmlReport(report: ViolationReport, options: HtmlReportO
       font-weight: 600;
     }
 
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      border: 1px solid var(--color-border);
+    }
+
     .violations-table {
       width: 100%;
+      min-width: 800px;
       border-collapse: collapse;
       background: var(--color-bg-secondary);
-      border: 1px solid var(--color-border);
-      border-radius: 0.75rem;
-      overflow: hidden;
     }
 
     .violations-table th,
@@ -300,6 +304,12 @@ export function generateHtmlReport(report: ViolationReport, options: HtmlReportO
       padding: 0.75rem 1rem;
       text-align: left;
       border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+    }
+
+    .violations-table td.message-cell {
+      white-space: normal;
+      min-width: 300px;
     }
 
     .violations-table th {
@@ -480,26 +490,28 @@ export function generateHtmlReport(report: ViolationReport, options: HtmlReportO
     ${report.violations.length > 0 ? `
     <section>
       <h2>All Violations</h2>
-      <table class="violations-table">
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>Source</th>
-            <th>Target</th>
-            <th>Message</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${report.violations.slice(0, 100).map(v => `
-          <tr>
-            <td><span class="type-badge ${v.type}">${v.type}</span></td>
-            <td class="file-path">${escapeHtml(v.sourceFile)}${v.line ? `:${v.line}` : ''}</td>
-            <td class="file-path">${escapeHtml(v.targetFile ?? '-')}</td>
-            <td>${escapeHtml(v.message)}</td>
-          </tr>
-          `).join('')}
-        </tbody>
-      </table>
+      <div class="table-wrapper">
+        <table class="violations-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Source</th>
+              <th>Target</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${report.violations.slice(0, 100).map(v => `
+            <tr>
+              <td><span class="type-badge ${v.type}">${v.type}</span></td>
+              <td class="file-path">${escapeHtml(v.sourceFile)}${v.line ? `:${v.line}` : ''}</td>
+              <td class="file-path">${escapeHtml(v.targetFile ?? '-')}</td>
+              <td class="message-cell">${escapeHtml(v.message)}</td>
+            </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
       ${report.violations.length > 100 ? `
       <p style="text-align: center; margin-top: 1rem; color: var(--color-text-secondary);">
         Showing first 100 of ${report.violations.length} violations

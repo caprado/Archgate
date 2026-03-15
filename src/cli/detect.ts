@@ -238,7 +238,7 @@ export interface DirectoryInfo {
  */
 export function scanForLayers(
   projectRoot: string,
-  maxDepth: number = 2
+  maxDepth: number = 3
 ): DirectoryInfo[] {
   const results: DirectoryInfo[] = []
   const ignoreDirs = new Set([
@@ -301,8 +301,9 @@ export function scanForLayers(
         })
       }
 
-      // Recurse into src/ directory
-      if (entry.name === 'src' && depth < maxDepth) {
+      // Recurse into src/ directory and monorepo workspace directories
+      const recurseInto = ['src', 'packages', 'apps', 'libs', 'modules']
+      if (recurseInto.includes(entry.name) && depth < maxDepth) {
         walk(fullPath, depth + 1, relativePath)
       }
     }
